@@ -1,0 +1,41 @@
+﻿@model IEnumerable<PLPSOFT.ERP.SaaS.Modules.Finance.Application.DTOs.InvoiceDebtDto>
+
+@{
+    ViewData["Title"] = "Danh sách Hóa đơn chờ thu/chi";
+    var totalDebt = ViewBag.TotalDebt ?? 0;
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Tổng nợ: <strong>@totalDebt.ToString("N0") VNĐ</strong></p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Mã hóa đơn</th>
+            <th>Loại</th>
+            <th>Đối tượng</th>
+            <th>Số tiền</th>
+            <th>Đã thanh toán</th>
+            <th>Còn nợ</th>
+            <th>Hạn thanh toán</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.RefID</td>
+                <td>@item.RefTypeName</td>
+                <td>@item.PartyName</td>
+                <td class="text-end">@item.InvoiceAmount.ToString("N0")</td>
+                <td class="text-end">@item.PaidAmount.ToString("N0")</td>
+                <td class="text-end text-danger">@item.RemainingAmount.ToString("N0")</td>
+                <td>@(item.DueDate?.ToString("dd/MM/yyyy") ?? "---")</td>
+                <td>
+                    <a asp-action="Details" asp-route-refTypeId="@item.RefTypeID" asp-route-refId="@item.RefID">Chi tiết</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

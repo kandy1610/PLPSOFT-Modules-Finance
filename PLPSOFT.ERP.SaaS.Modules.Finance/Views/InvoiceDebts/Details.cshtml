@@ -1,0 +1,47 @@
+﻿@model PLPSOFT.ERP.SaaS.Modules.Finance.Application.DTOs.InvoiceDebtDto
+
+@{
+    ViewData["Title"] = $"Chi tiết công nợ - Hóa đơn #{Model?.RefID}";
+}
+
+<h2>Chi tiết công nợ hóa đơn</h2>
+
+@if (Model != null)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Mã hóa đơn</dt>
+        <dd class="col-sm-9">@Model.RefID</dd>
+
+        <dt class="col-sm-3">Loại hóa đơn</dt>
+        <dd class="col-sm-9">@Model.RefTypeName</dd>
+
+        <dt class="col-sm-3">Đối tượng</dt>
+        <dd class="col-sm-9">@Model.PartyName</dd>
+
+        <dt class="col-sm-3">Số tiền hóa đơn</dt>
+        <dd class="col-sm-9">@Model.InvoiceAmount.ToString("N0") VNĐ</dd>
+
+        <dt class="col-sm-3">Đã thanh toán</dt>
+        <dd class="col-sm-9">@Model.PaidAmount.ToString("N0") VNĐ</dd>
+
+        <dt class="col-sm-3">Còn nợ</dt>
+        <dd class="col-sm-9 text-danger fw-bold">@Model.RemainingAmount.ToString("N0") VNĐ</dd>
+
+        <dt class="col-sm-3">Hạn thanh toán</dt>
+        <dd class="col-sm-9">@(Model.DueDate?.ToString("dd/MM/yyyy") ?? "---")</dd>
+
+        <dt class="col-sm-3">Trạng thái</dt>
+        <dd class="col-sm-9">@Model.DebtStatus</dd>
+    </dl>
+
+    <div class="alert alert-warning">
+        <strong>Lưu ý:</strong> Bạn không thể sửa trực tiếp số dư nợ của hóa đơn.
+        Mọi thay đổi phải thông qua Phiếu Thu/Chi hoặc Phiếu Điều chỉnh.
+    </div>
+}
+else
+{
+    <p>Không tìm thấy thông tin công nợ.</p>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Quay lại</a>
