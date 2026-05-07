@@ -1,0 +1,76 @@
+@model IEnumerable<PLPSOFT.ERP.SaaS.Modules.Finance.Domain.Entities.Payment>
+@{
+    ViewData["Title"] = "Quản lý Sổ quỹ";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary"><i class="bi bi-cash-stack"></i> Quản lý Sổ quỹ - Thu/Chi</h2>
+        <a asp-action="Create" class="btn btn-success shadow-sm"><i class="bi bi-plus-lg"></i> Lập phiếu mới</a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Ngày</th>
+                            <th>Loại</th>
+                            <th>Đối tượng</th>
+                            <th class="text-end">Số tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Chưa có dữ liệu giao dịch</td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><span class="fw-bold">@item.PaymentCode</span></td>
+                                <td>@item.PaymentDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge @(item.PaymentTypeID == 1 ? "bg-info text-dark" : "bg-warning text-dark")">
+                                        @(item.PaymentTypeID == 1 ? "Thu" : "Chi")
+                                    </span>
+                                </td>
+                                <td>
+                                    <i class="bi @(item.CustomerID != null ? "bi-person" : "bi-truck")"></i>
+                                    @(item.CustomerID != null ? $"Khách hàng {item.CustomerID}" : $"Nhà cung cấp {item.SupplierID}")
+                                </td>
+                                <td class="text-end fw-bold text-primary">@item.TotalAmount.ToString("N0") đ</td>
+                                <td>
+                                    <span class="badge @(item.PaymentStatusID == 1 ? "bg-success" : "bg-danger")">
+                                        @(item.PaymentStatusID == 1 ? "Hoàn thành" : "Đã hủy")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a asp-action="Print" asp-route-id="@item.PaymentID" target="_blank" class="btn btn-sm btn-outline-secondary" title="In phiếu">
+                                            <i class="bi bi-printer"></i>
+                                        </a>
+                                        @if (item.PaymentStatusID == 1)
+                                        {
+                                            <form asp-action="Cancel" asp-route-id="@item.PaymentID" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn hủy phiếu này? Hệ thống sẽ tự động hoàn tác công nợ!')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hủy phiếu">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
