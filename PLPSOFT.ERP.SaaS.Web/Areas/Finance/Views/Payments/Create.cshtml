@@ -1,0 +1,82 @@
+@model PLPSOFT.ERP.SaaS.Modules.Finance.Application.DTOs.CreatePaymentRequest
+@{
+    ViewData["Title"] = "Lập phiếu Thu/Chi";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Lập Phiếu Thu / Chi mới</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Mã phiếu</label>
+                                <input asp-for="PaymentCode" class="form-control" placeholder="VD: PT001, PC001..." required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ngày hạch toán</label>
+                                <input asp-for="PaymentDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Loại phiếu</label>
+                                <select asp-for="PaymentTypeID" class="form-select" required>
+                                    <option value="1">Phiếu Thu (Khách hàng)</option>
+                                    <option value="2">Phiếu Chi (Nhà cung cấp)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phương thức</label>
+                                <select asp-for="PaymentMethodID" class="form-select" required>
+                                    <option value="1">Tiền mặt</option>
+                                    <option value="2">Chuyển khoản</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">ID Đối tượng</label>
+                                <input name="CustomerID" class="form-control" placeholder="Nhập ID Khách hàng/NCC" />
+                                <small class="text-muted">Nhập ID Khách hàng nếu là Phiếu Thu, NCC nếu là Phiếu Chi.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số tiền thanh toán</label>
+                                <div class="input-group">
+                                    <input asp-for="TotalAmount" type="number" class="form-control fw-bold text-primary" step="1000" required />
+                                    <span class="input-group-text">đ</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ghi chú / Nội dung</label>
+                            <textarea asp-for="Note" class="form-control" rows="3" placeholder="Nhập nội dung lý do thu/chi..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill"></i> <strong>Lưu ý:</strong> Hệ thống sẽ tự động phân bổ số tiền này cho các hóa đơn nợ cũ nhất của đối tượng (FIFO) nếu bạn không chọn hóa đơn cụ thể.
+                        </div>
+
+                        <hr />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">Quay lại</a>
+                            <button type="submit" class="btn btn-primary px-5">Xác nhận Lập phiếu</button>
+                        </div>
+
+                        <!-- Các trường ẩn để giả lập User và Company cho bản demo -->
+                        <input type="hidden" asp-for="CompanyID" value="1" />
+                        <input type="hidden" asp-for="BranchID" value="1" />
+                        <input type="hidden" asp-for="CreatedByUserID" value="1" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
