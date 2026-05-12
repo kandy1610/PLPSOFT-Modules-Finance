@@ -1,0 +1,181 @@
+@model PLPSOFT.ERP.SaaS.Modules.Finance.Web.Areas.Finance.ViewModels.DebtReportViewModel
+@using System.Linq
+@{
+    ViewData["Title"] = "Báo cáo Công nợ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="finance-container">
+
+    <div class="finance-header">
+        <div>
+            <h1 class="finance-title">Báo cáo <span>Công nợ</span></h1>
+            <p style="color:#888;font-size:14px;margin-top:6px;">
+                Finance-lite · Module 7 · Dữ liệu realtime
+            </p>
+        </div>
+        <span class="finance-subtitle">PLPSOFT ERP SaaS</span>
+    </div>
+
+    <form method="get">
+        <input type="hidden" name="companyId" value="@Model.CompanyID" />
+        <div class="finance-filter">
+            <label>Loại đối tượng</label>
+            <select name="partyType" onchange="this.form.submit()">
+                @if (Model.PartyTypeFilter == "ALL")
+                {
+                    <option value="ALL" selected>Tất cả</option>
+                }
+                else
+                {
+                    <option value="ALL">Tất cả</option>
+                }
+
+                @if (Model.PartyTypeFilter == "CUSTOMER")
+                {
+                    <option value="CUSTOMER" selected>Khách hàng</option>
+                }
+                else
+                {
+                    <option value="CUSTOMER">Khách hàng</option>
+                }
+
+                @if (Model.PartyTypeFilter == "SUPPLIER")
+                {
+                    <option value="SUPPLIER" selected>Nhà cung cấp</option>
+                }
+                else
+                {
+                    <option value="SUPPLIER">Nhà cung cấp</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <div class="finance-section-title">Tổng nợ theo Đối tượng</div>
+
+    @if (!Model.PartyDebts.Any())
+    {
+        <div class="finance-empty">Không có dữ liệu công nợ.</div>
+    }
+    else
+    {
+        <div class="finance-table-wrap">
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Loại</th>
+                        <th>Tên đối tượng</th>
+                        <th class="text-right">Tổng hóa đơn</th>
+                        <th class="text-right">Đã thanh toán</th>
+                        <th class="text-right">Còn nợ</th>
+                        <th class="text-center">Cập nhật</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int stt = 1; }
+                    @foreach (var r in Model.PartyDebts)
+                    {
+                        <tr>
+                            <td class="cell-index">@stt++</td>
+                            <td>
+                                @if (r.PartyType.Contains("Khách"))
+                                {
+                                    <span class="badge-type badge-customer">Khách hàng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-type badge-supplier">Nhà cung cấp</span>
+                                }
+                            </td>
+                            <td class="cell-name">@r.PartyName</td>
+                            <td class="cell-amount">@r.TotalInvoiceAmount.ToString("N0") ₫</td>
+                            <td class="cell-amount paid">@r.TotalPaidAmount.ToString("N0") ₫</td>
+                            <td class="cell-amount @(r.TotalDebtAmount > 0 ? "danger" : "paid")">@r.TotalDebtAmount.ToString("N0") ₫</td>
+                            <td class="cell-date">@r.LastCalculatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="text-align:right;color:#5a5a5a;font-size:12px;letter-spacing:1px;text-transform:uppercase;">
+                            Tổng cộng
+                        </td>
+                        <td class="cell-amount">@Model.PartyDebts.Sum(x => x.TotalInvoiceAmount).ToString("N0") ₫</td>
+                        <td class="cell-amount paid">@Model.PartyDebts.Sum(x => x.TotalPaidAmount).ToString("N0") ₫</td>
+                        <td class="cell-amount tfoot-total">@Model.PartyDebts.Sum(x => x.TotalDebtAmount).ToString("N0") ₫</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+    <div class="finance-section-title">Báo cáo Tuổi Nợ (Aging Report)</div>
+
+    @if (!Model.AgingReport.Any())
+    {
+        <div class="finance-empty">Không có dữ liệu tuổi nợ.</div>
+    }
+    else
+    {
+        <div class="finance-table-wrap overflow">
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">#</th>
+                        <th rowspan="2">Loại</th>
+                        <th rowspan="2">Tên đối tượng</th>
+                        <th class="th-current text-right">Trong hạn</th>
+                        <th class="th-1-30 text-right">1–30 ngày</th>
+                        <th class="th-31-60 text-right">31–60 ngày</th>
+                        <th class="th-61-90 text-right">61–90 ngày</th>
+                        <th class="th-90plus text-right">&gt;90 ngày</th>
+                        <th class="text-right" style="color:#faff69">Tổng nợ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int idx = 1; }
+                    @foreach (var r in Model.AgingReport)
+                    {
+                        <tr>
+                            <td class="cell-index">@idx++</td>
+                            <td>
+                                @if (r.PartyType.Contains("Khách"))
+                                {
+                                    <span class="badge-type badge-customer">Khách hàng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-type badge-supplier">Nhà cung cấp</span>
+                                }
+                            </td>
+                            <td class="cell-name">@r.PartyName</td>
+                            <td class="cell-amount paid">@(r.InDueDate > 0 ? r.InDueDate.ToString("N0") + " ₫" : "—")</td>
+                            <td class="cell-amount @(r.Overdue_1_30 > 0 ? "warn" : "muted")">@(r.Overdue_1_30 > 0 ? r.Overdue_1_30.ToString("N0") + " ₫" : "—")</td>
+                            <td class="cell-amount @(r.Overdue_31_60 > 0 ? "orange" : "muted")">@(r.Overdue_31_60 > 0 ? r.Overdue_31_60.ToString("N0") + " ₫" : "—")</td>
+                            <td class="cell-amount @(r.Overdue_61_90 > 0 ? "danger" : "muted")">@(r.Overdue_61_90 > 0 ? r.Overdue_61_90.ToString("N0") + " ₫" : "—")</td>
+                            <td class="cell-amount @(r.Overdue_90Plus > 0 ? "danger" : "muted")">@(r.Overdue_90Plus > 0 ? r.Overdue_90Plus.ToString("N0") + " ₫" : "—")</td>
+                            <td class="cell-amount total">@r.Total.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="text-align:right;color:#5a5a5a;font-size:12px;letter-spacing:1px;text-transform:uppercase;">
+                            Tổng cộng
+                        </td>
+                        <td class="cell-amount paid">@Model.AgingReport.Sum(x => x.InDueDate).ToString("N0") ₫</td>
+                        <td class="cell-amount warn">@Model.AgingReport.Sum(x => x.Overdue_1_30).ToString("N0") ₫</td>
+                        <td class="cell-amount orange">@Model.AgingReport.Sum(x => x.Overdue_31_60).ToString("N0") ₫</td>
+                        <td class="cell-amount danger">@Model.AgingReport.Sum(x => x.Overdue_61_90).ToString("N0") ₫</td>
+                        <td class="cell-amount danger">@Model.AgingReport.Sum(x => x.Overdue_90Plus).ToString("N0") ₫</td>
+                        <td class="cell-amount tfoot-total">@Model.AgingReport.Sum(x => x.Total).ToString("N0") ₫</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+</div>
